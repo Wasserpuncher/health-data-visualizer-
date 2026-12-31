@@ -1,5 +1,6 @@
 # health_data_visualizer.py
 import csv
+import math
 import os
 import statistics
 from datetime import datetime
@@ -12,15 +13,19 @@ def read_data(filename="health_data.csv"):
         reader = csv.DictReader(csvfile)
         for row in reader:
             try:
-                data.append({
+                entry = {
                     "Date": datetime.strptime(row["Date"], "%Y-%m-%d"),
                     "Sleep_Hours": float(row["Sleep_Hours"]),
                     "Exercise_Min": float(row["Exercise_Min"]),
                     "Screen_Hours": float(row["Screen_Hours"]),
                     "Healthy_Meals": int(row["Healthy_Meals"])
-                })
-            except Exception as e:
-                print(f"Fehler in Zeile {row}: {e}")
+                }
+                times = (entry["Sleep_Hours"], entry["Exercise_Min"], entry["Screen_Hours"])
+                if entry["Healthy_Meals"] < 0 or any(not math.isfinite(t) or t < 0 for t in times):
+                    raise ValueError
+                data.append(entry)
+            except (KeyError, TypeError, ValueError):
+                print(f"Ungültige Eingabe in Zeile {reader.line_num}. Die Zeile wird übersprungen.")
     return data
 
 # Gesundheitsbewertung (ohne KI)
